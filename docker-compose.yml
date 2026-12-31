@@ -25,6 +25,8 @@ services:
     restart: unless-stopped
     logging: *default-logging
     environment:
+      # Workaround for MongoDB SERVER-121912 (TCMalloc rseq bug on Linux kernels 6.19 - 7.0.13)
+      GLIBC_TUNABLES: glibc.pthread.rseq=1
       MONGO_INITDB_ROOT_USERNAME: ${MONGO_ROOT_USER:?MONGO_ROOT_USER is required}
       MONGO_INITDB_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?MONGO_ROOT_PASSWORD is required}
       MONGO_INITDB_DATABASE: ${MONGO_DB_NAME:-vh_platform}
