@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
@@ -8,8 +7,7 @@ import {
   FlaskConical,
   Layers,
   LayoutGrid,
-  Clock,
-  Check
+  Clock
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { formatDate, formatStatCount } from '../lib/format';
@@ -98,73 +96,6 @@ const DESTINATIONS = [
     to: '/learning'
   }
 ];
-
-function NewsletterSection() {
-  const [email, setEmail] = useState('');
-  const [status, setStatus] = useState({ type: '', message: '' });
-  const [submitting, setSubmitting] = useState(false);
-
-  const onSubmit = async (e) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    setSubmitting(true);
-    setStatus({ type: '', message: '' });
-    try {
-      const data = await api.post('/newsletter/subscribe', { email: email.trim(), source: 'homepage' });
-      setStatus({ type: 'success', message: data.message });
-      setEmail('');
-    } catch (err) {
-      setStatus({ type: 'error', message: err.message || 'Unable to subscribe right now.' });
-    } finally {
-      setSubmitting(false);
-    }
-  };
-
-  return (
-    <section className="border-t border-ivory-line bg-ivory-deep/65 py-16">
-      <div className="editorial-container">
-        <div className="grid items-center gap-8 border border-ink bg-ink px-7 py-10 text-ivory-soft md:grid-cols-12 md:px-12">
-          <div className="md:col-span-7">
-            <p className="mono-eyebrow text-burgundy-bright">// Dispatches</p>
-            <h2 className="mt-2 font-serif text-3xl font-bold leading-tight text-ivory-soft">
-              Receive new lab notes &amp; research writeups.
-            </h2>
-            <p className="mt-2 max-w-lg font-sans text-sm text-ivory-line/80">
-              Concise technical publications on offensive security, detection engineering, and lab design.
-              No marketing noise. Unsubscribe anytime.
-            </p>
-          </div>
-          <div className="md:col-span-5">
-            <form onSubmit={onSubmit} className="flex flex-col gap-3 sm:flex-row">
-              <input
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="you@domain.com"
-                className="w-full border border-ivory-line/40 bg-ink-soft px-3.5 py-2.5 font-mono text-xs text-ivory-soft placeholder:text-ivory-line/50 focus:border-ivory-soft focus:outline-none"
-                style={{ borderRadius: '2px' }}
-              />
-              <button type="submit" disabled={submitting} className="btn-primary shrink-0 px-6 py-2.5">
-                {submitting ? 'Joining...' : 'Subscribe'}
-              </button>
-            </form>
-            {status.message && (
-              <p
-                className={`mt-2.5 flex items-center gap-1.5 font-mono text-[11px] ${
-                  status.type === 'success' ? 'text-ivory-soft' : 'text-burgundy-bright'
-                }`}
-              >
-                {status.type === 'success' && <Check className="h-3.5 w-3.5 text-burgundy-bright" />}
-                {status.message}
-              </p>
-            )}
-          </div>
-        </div>
-      </div>
-    </section>
-  );
-}
 
 export function HomePage() {
   const { data: profile } = useSiteProfile();
@@ -753,7 +684,6 @@ export function HomePage() {
         </div>
       </section>
 
-      <NewsletterSection />
       <Footer profile={profile} />
     </div>
   );

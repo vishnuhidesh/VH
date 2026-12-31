@@ -109,18 +109,26 @@ jobs:
         env:
           SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
           SSH_HOST: ${{ secrets.CF_SSH_HOSTNAME }}
+          SSH_USER: ${{ secrets.DEPLOY_SSH_USER }}
           CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
           CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
+          for var in SSH_HOST SSH_USER SSH_PRIVATE_KEY CF_ACCESS_CLIENT_ID CF_ACCESS_CLIENT_SECRET; do
+            if [ -z "${!var}" ]; then
+              echo "::error::Missing required GitHub secret mapped to ${var} (check Environment 'production' secret names)."
+              exit 1
+            fi
+          done
+
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
 
           cat > ~/.ssh/config <<EOF
           Host peralta-deploy
             HostName ${SSH_HOST}
-            User ${{ secrets.DEPLOY_SSH_USER }}
+            User ${SSH_USER}
             IdentityFile ~/.ssh/deploy_key
             StrictHostKeyChecking accept-new
             ProxyCommand /usr/local/bin/cloudflared access ssh --hostname %h --id ${CF_ACCESS_CLIENT_ID} --secret ${CF_ACCESS_CLIENT_SECRET}
