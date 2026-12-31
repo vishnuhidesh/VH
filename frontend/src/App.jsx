@@ -89,7 +89,7 @@ export function App() {
               }
             />
 
-            {/* Articles / Lab Journal */}
+            {/* Articles / Journal */}
             <Route
               path="/articles"
               element={
@@ -97,7 +97,7 @@ export function App() {
                   <ContentListPage
                     endpoint="/articles"
                     detailPrefix="/articles"
-                    eyebrow="Lab Journal"
+                    eyebrow="Journal"
                     title="Articles"
                     description="In-depth editorial writeups, walkthroughs, and dispatches from the lab."
                   />

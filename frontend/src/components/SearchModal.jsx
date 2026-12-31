@@ -48,7 +48,7 @@ export function SearchModal({ open, onClose }) {
         { label: 'Notes', icon: BookOpen, items: results.notes, to: (i) => `/notes/${i.slug}`, titleKey: 'title' },
         { label: 'Articles', icon: FileText, items: results.articles, to: (i) => `/articles/${i.slug}`, titleKey: 'title' },
         { label: 'Research', icon: Layers, items: results.research, to: (i) => `/research/${i.slug}`, titleKey: 'title' },
-        { label: 'Labs', icon: FlaskConical, items: results.labs, to: (i) => `/labs/${i.slug}`, titleKey: 'name' },
+        { label: 'Builds', icon: FlaskConical, items: results.labs, to: (i) => `/labs/${i.slug}`, titleKey: 'name' },
         { label: 'Learning Paths', icon: GraduationCap, items: results.learningPaths, to: (i) => `/learning/${i.slug}`, titleKey: 'title' }
       ].filter((g) => g.items?.length)
     : [];

@@ -47,7 +47,7 @@ describe('VH. Platform Frontend', () => {
     render(<App />);
     expect(await screen.findByText('Break.')).toBeInTheDocument();
     expect(screen.getByText('Secure.')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Explore Labs/i })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Explore Builds/i })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Read My Research/i })).toBeInTheDocument();
   });
 
@@ -56,6 +56,6 @@ describe('VH. Platform Frontend', () => {
     expect(await screen.findByText('42')).toBeInTheDocument();
     expect(screen.getByText('120')).toBeInTheDocument();
     expect(screen.getAllByText('Technical Notes').length).toBeGreaterThanOrEqual(1);
-    expect(screen.getAllByText('Hands-on Labs').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('Builds').length).toBeGreaterThanOrEqual(1);
   });
 });

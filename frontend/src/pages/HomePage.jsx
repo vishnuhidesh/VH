@@ -80,8 +80,8 @@ const DESTINATIONS = [
     to: '/notes'
   },
   {
-    title: 'Labs',
-    description: 'Practice real-world scenarios in an isolated environment.',
+    title: 'Builds',
+    description: 'Custom security tools, automation utilities, and hands-on lab scenarios.',
     icon: FlaskConical,
     to: '/labs'
   },
@@ -220,7 +220,7 @@ export function HomePage() {
 
   const statItems = [
     { value: formatStatCount(stats?.notes), label: 'Technical Notes' },
-    { value: formatStatCount(stats?.labs), label: 'Hands-on Labs' },
+    { value: formatStatCount(stats?.labs), label: 'Builds' },
     { value: formatStatCount(stats?.learningPaths), label: 'Learning Paths' },
     { value: formatStatCount(stats?.learners), label: 'Learners' }
   ];
@@ -271,7 +271,7 @@ export function HomePage() {
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <Link to="/labs" className="btn-primary px-6 py-3">
-                  Explore Labs
+                  Explore Builds
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
                 <Link to="/research" className="btn-outline px-6 py-3">
@@ -381,13 +381,13 @@ export function HomePage() {
         </div>
       </section>
 
-      {/* Latest from the Lab */}
+      {/* Latest Articles */}
       <section className="py-16">
         <div className="editorial-container">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ivory-line pb-4">
             <h2 className="flex items-center gap-2.5 font-serif text-3xl font-black tracking-tight text-ink sm:text-[34px]">
               <span className="font-mono text-2xl font-bold text-burgundy">//</span>
-              Latest from the Lab
+              Latest Articles
             </h2>
             <Link
               to="/articles"
@@ -615,14 +615,14 @@ export function HomePage() {
             <div>
               <p className="mono-eyebrow text-burgundy">// Hands-on Practice</p>
               <h2 className="mt-1 font-serif text-3xl font-black tracking-tight text-ink">
-                Featured Lab Environments
+                Featured Builds
               </h2>
             </div>
             <Link
               to="/labs"
               className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-burgundy hover:text-ink"
             >
-              View Lab Catalogue <ArrowRight className="h-3.5 w-3.5" />
+              View Builds <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 

@@ -37,17 +37,17 @@ export function LabsPage() {
   return (
     <div className="editorial-container py-14">
       <div className="border-b border-ink pb-8">
-        <p className="mono-eyebrow text-burgundy">// Practical Security Environments</p>
+        <p className="mono-eyebrow text-burgundy">// Tools, Utilities &amp; Security Labs</p>
         <h1 className="mt-2 font-serif text-4xl font-black tracking-tight text-ink sm:text-5xl">
-          Hands-on Labs
+          Builds
         </h1>
         <p className="mt-3 max-w-2xl font-sans text-base leading-relaxed text-ink-soft">
-          Task-driven cybersecurity exercises across Active Directory, web security, Linux, Windows,
-          forensics, and detection engineering. Architected for future isolated container sandboxes.
+          Custom cybersecurity tools, automation utilities, and hands-on exercises across Active
+          Directory, web security, Linux, Windows, forensics, and detection engineering.
         </p>
         <div className="mt-5 inline-flex items-center gap-2 border border-ivory-line bg-ivory-deep/70 px-3 py-1.5 font-mono text-[11px] text-ink-soft">
           <Server className="h-3.5 w-3.5 text-burgundy" />
-          Mode: Guided Task Labs · Disposable container orchestration planned on dedicated isolated runner
+          Tools, Scripts &amp; Guided Labs · Isolated container sandboxes planned on a dedicated runner
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export function LabsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search labs by topic, skill, or tag..."
+              placeholder="Search builds, tools, utilities, or tags..."
               className="editorial-input pl-9"
             />
           </div>
@@ -163,7 +163,7 @@ export function LabsPage() {
                       {lab.estimatedMinutes} min · {lab.tasks?.length || 0} tasks
                     </span>
                     <span className="inline-flex items-center gap-1 font-semibold text-ink group-hover:text-burgundy">
-                      Open Lab <ArrowRight className="h-3 w-3" />
+                      Open Build <ArrowRight className="h-3 w-3" />
                     </span>
                   </div>
                 </div>

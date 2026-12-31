@@ -34,11 +34,11 @@ export function Footer({ profile }) {
             </h4>
             <ul className="mt-4 space-y-2.5 text-sm text-ivory-line">
               <li><Link to="/notes" className="hover:text-white">Technical Notes</Link></li>
-              <li><Link to="/labs" className="hover:text-white">Hands-on Labs</Link></li>
+              <li><Link to="/labs" className="hover:text-white">Builds</Link></li>
               <li><Link to="/research" className="hover:text-white">Research</Link></li>
               <li><Link to="/learning" className="hover:text-white">Learning Paths</Link></li>
               <li><Link to="/intelligence" className="hover:text-white">News</Link></li>
-              <li><Link to="/articles" className="hover:text-white">Lab Journal</Link></li>
+              <li><Link to="/articles" className="hover:text-white">Articles</Link></li>
             </ul>
           </div>
 

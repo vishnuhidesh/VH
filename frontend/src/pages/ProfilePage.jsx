@@ -78,7 +78,7 @@ export function ProfilePage() {
         {/* Progress Overview */}
         <div className="space-y-8 lg:col-span-7">
           <section>
-            <h2 className="font-serif text-2xl font-bold text-ink">Lab Progress</h2>
+            <h2 className="font-serif text-2xl font-bold text-ink">Build Progress</h2>
             {!progress?.labs?.length ? (
               <p className="mt-3 font-mono text-xs text-ink-muted">
                 // No lab tasks completed yet.{' '}

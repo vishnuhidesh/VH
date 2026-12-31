@@ -23,7 +23,7 @@ const TABS = [
   { id: 'notes', label: 'Notes', icon: BookOpen },
   { id: 'articles', label: 'Articles', icon: FileText },
   { id: 'research', label: 'Research', icon: Layers },
-  { id: 'labs', label: 'Labs', icon: FlaskConical },
+  { id: 'labs', label: 'Builds', icon: FlaskConical },
   { id: 'learning', label: 'Learning Paths', icon: GraduationCap },
   { id: 'taxonomy', label: 'Taxonomy', icon: Tags },
   { id: 'media', label: 'Media', icon: ImageIcon },
@@ -63,7 +63,7 @@ function OverviewPanel() {
         { label: 'Technical Notes', value: `${s.notes.published} / ${s.notes.total}`, sub: 'Published / Total' },
         { label: 'Articles', value: s.articles, sub: 'Journal entries' },
         { label: 'Research', value: s.research, sub: 'Writeups & studies' },
-        { label: 'Labs', value: s.labs, sub: `${s.labCompletions} learner completions` },
+        { label: 'Builds', value: s.labs, sub: `${s.labCompletions} learner completions` },
         { label: 'Learning Paths', value: s.learningPaths, sub: `${s.pathCompletions} completions` },
         { label: 'Registered Users', value: s.users, sub: `${s.subscribers} newsletter subscribers` }
       ]
@@ -491,7 +491,7 @@ function LabsAdminPanel() {
   return (
     <div>
       <div className="flex items-center justify-between gap-4">
-        <h2 className="font-serif text-2xl font-bold text-ink">Manage Labs &amp; Tasks</h2>
+        <h2 className="font-serif text-2xl font-bold text-ink">Manage Builds &amp; Tasks</h2>
         <button
           type="button"
           onClick={() => {
@@ -500,7 +500,7 @@ function LabsAdminPanel() {
           }}
           className="btn-primary"
         >
-          <Plus className="h-3.5 w-3.5" /> New Lab
+          <Plus className="h-3.5 w-3.5" /> New Build
         </button>
       </div>
       {msg && <p className="mt-2 font-mono text-xs text-burgundy">{msg}</p>}

@@ -133,7 +133,7 @@ export function AboutPage() {
                 Read Research <ArrowRight className="h-3.5 w-3.5" />
               </Link>
               <Link to="/labs" className="btn-outline px-6 py-2.5">
-                Explore Labs
+                Explore Builds
               </Link>
             </div>
           </div>

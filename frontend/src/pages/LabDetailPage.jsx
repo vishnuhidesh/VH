@@ -33,7 +33,7 @@ export function LabDetailPage() {
       <div className="editorial-container py-20 text-center">
         <p className="mono-eyebrow text-burgundy">// 404 LAB NOT FOUND</p>
         <Link to="/labs" className="btn-outline mt-6">
-          <ArrowLeft className="h-3.5 w-3.5" /> Back to Labs
+          <ArrowLeft className="h-3.5 w-3.5" /> Back to Builds
         </Link>
       </div>
     );
@@ -101,7 +101,7 @@ export function LabDetailPage() {
         to="/labs"
         className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-ink-muted hover:text-burgundy"
       >
-        <ArrowLeft className="h-3.5 w-3.5" /> Back to Lab Catalogue
+        <ArrowLeft className="h-3.5 w-3.5" /> Back to Builds
       </Link>
 
       <header className="mt-6 border-b border-ink pb-8">
@@ -150,7 +150,7 @@ export function LabDetailPage() {
           )}
 
           <div>
-            <h2 className="font-serif text-2xl font-bold text-ink">Lab Tasks</h2>
+            <h2 className="font-serif text-2xl font-bold text-ink">Build Tasks</h2>
             {!isAuthenticated && (
               <p className="mt-2 font-mono text-xs text-ink-muted">
                 // <Link to="/login" className="text-burgundy underline">Sign in</Link> to submit
