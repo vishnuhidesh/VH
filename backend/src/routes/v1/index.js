@@ -56,6 +56,16 @@ import {
   updateUserByAdmin,
   getUserProgressSummary
 } from '../../controllers/platformController.js';
+import {
+  getIntelligenceOverview,
+  listNews,
+  getNewsById,
+  listVulnerabilities,
+  getVulnerabilityByCve,
+  listKev,
+  getProvidersStatus,
+  triggerIntelligenceSync
+} from '../../controllers/intelligenceController.js';
 import { Note } from '../../models/Note.js';
 import { Article } from '../../models/Article.js';
 import { Research } from '../../models/Research.js';
@@ -130,8 +140,19 @@ router.get('/learning-paths/:slug', authenticateOptional, getPathBySlug);
 router.post('/learning-paths/:id/modules/:moduleId/complete', requireAuth, toggleModuleComplete);
 router.post('/learning-paths/:id/assessments/:moduleId/submit', requireAuth, submitAssessment);
 
+// --- VH Intelligence (Aggregated Cyber News, NVD CVEs, CISA KEV) ---
+router.get('/intelligence/overview', getIntelligenceOverview);
+router.get('/intelligence/news', listNews);
+router.get('/intelligence/news/:id', getNewsById);
+router.get('/intelligence/vulnerabilities', listVulnerabilities);
+router.get('/intelligence/vulnerabilities/:cveId', getVulnerabilityByCve);
+router.get('/intelligence/kev', listKev);
+router.get('/intelligence/providers/status', getProvidersStatus);
+
 // --- Admin Routes (RBAC enforced) ---
 const admin = [requireAuth, requireRole('admin')];
+
+router.post('/admin/intelligence/sync', ...admin, triggerIntelligenceSync);
 
 router.get('/admin/overview', ...admin, getAdminOverview);
 router.put('/admin/profile', ...admin, validate(siteProfileSchema), updateSiteProfile);

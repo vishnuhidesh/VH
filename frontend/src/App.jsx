@@ -10,6 +10,8 @@ import { LabsPage } from './pages/LabsPage';
 import { LabDetailPage } from './pages/LabDetailPage';
 import { LearningPathsPage } from './pages/LearningPathsPage';
 import { LearningPathDetailPage } from './pages/LearningPathDetailPage';
+import { IntelligencePage } from './pages/IntelligencePage';
+import { CveDetailPage } from './pages/CveDetailPage';
 import { AboutPage } from './pages/AboutPage';
 import {
   LoginPage,
@@ -153,6 +155,10 @@ export function App() {
             {/* Learning Paths */}
             <Route path="/learning" element={<Layout><LearningPathsPage /></Layout>} />
             <Route path="/learning/:slug" element={<Layout><LearningPathDetailPage /></Layout>} />
+
+            {/* VH Intelligence */}
+            <Route path="/intelligence" element={<Layout><IntelligencePage /></Layout>} />
+            <Route path="/intelligence/cve/:cveId" element={<Layout><CveDetailPage /></Layout>} />
 
             {/* About */}
             <Route path="/about" element={<Layout><AboutPage /></Layout>} />

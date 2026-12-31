@@ -55,5 +55,16 @@ export const env = {
 
   uploadDir: process.env.UPLOAD_DIR || path.resolve(__dirname, '../../uploads'),
   maxUploadSizeMb: Number(process.env.MAX_UPLOAD_SIZE_MB || 5),
-  allowDevSeed: process.env.ALLOW_DEV_SEED === 'true'
+  allowDevSeed: process.env.ALLOW_DEV_SEED === 'true',
+
+  // --- VH Intelligence Providers & Scheduling ---
+  intelligence: {
+    syncEnabled: process.env.INTELLIGENCE_SYNC_ENABLED !== 'false',
+    nvdApiKey: process.env.NVD_API_KEY || '',
+    newsIntervalMinutes: Math.max(10, Number(process.env.INTEL_NEWS_INTERVAL_MINUTES || 20)),
+    nvdIntervalMinutes: Math.max(30, Number(process.env.INTEL_NVD_INTERVAL_MINUTES || 60)),
+    kevIntervalMinutes: Math.max(60, Number(process.env.INTEL_KEV_INTERVAL_MINUTES || 360)),
+    cacheTtlSeconds: Math.max(30, Number(process.env.INTEL_CACHE_TTL_SECONDS || 180)),
+    requestTimeoutMs: Math.max(3000, Number(process.env.INTEL_REQUEST_TIMEOUT_MS || 15000))
+  }
 };

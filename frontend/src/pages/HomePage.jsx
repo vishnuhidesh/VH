@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import {
   ArrowRight,
+  ArrowUpRight,
   BookOpen,
   FlaskConical,
   Layers,
@@ -16,6 +17,7 @@ import { useSiteProfile } from '../components/Layout';
 import { Navbar } from '../components/Navbar';
 import { Footer } from '../components/Footer';
 import { SocialLinksRow } from '../components/SocialIcons';
+import { SeverityBadge } from './IntelligencePage';
 
 function HeroCrimsonBackdrop() {
   return (
@@ -191,6 +193,15 @@ export function HomePage() {
     queryKey: ['home-paths'],
     queryFn: () => api.get('/learning-paths?limit=3')
   });
+
+  const { data: intelData } = useQuery({
+    queryKey: ['home-intelligence'],
+    queryFn: () => api.get('/intelligence/overview'),
+    staleTime: 60 * 1000
+  });
+
+  const intelNews = (intelData?.news || []).slice(0, 3);
+  const intelCves = (intelData?.vulnerabilities || []).slice(0, 2);
 
   const articles = articlesData?.items || [];
   const featuredArticle = articles[0] || null;
@@ -480,6 +491,72 @@ export function HomePage() {
           )}
         </div>
       </section>
+
+      {/* VH Intelligence Preview (3 headlines + 2 CVEs) */}
+      {(intelNews.length > 0 || intelCves.length > 0) && (
+        <section className="border-t border-ivory-line bg-ivory-soft/75 py-14">
+          <div className="editorial-container">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b border-ink pb-4">
+              <div>
+                <p className="mono-eyebrow text-burgundy">// Live Security Briefing</p>
+                <h2 className="mt-1 font-serif text-3xl font-black tracking-tight text-ink">
+                  News
+                </h2>
+              </div>
+              <Link
+                to="/intelligence"
+                className="inline-flex items-center gap-1.5 font-sans text-xs font-semibold text-burgundy hover:text-ink"
+              >
+                Explore All News <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            <div className="mt-7 grid gap-10 lg:grid-cols-12">
+              <div className="divide-y divide-ivory-line lg:col-span-7 lg:border-r lg:border-ivory-line lg:pr-10">
+                {intelNews.map((item) => (
+                  <a
+                    key={item._id}
+                    href={item.sourceUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-start justify-between gap-4 py-4 first:pt-0 last:pb-0"
+                  >
+                    <div>
+                      <p className="font-mono text-[10px] font-medium uppercase tracking-[0.12em] text-ink-muted">
+                        <span className="font-semibold text-burgundy">{item.publisher}</span> ·{' '}
+                        {formatDate(item.publishedAt)}
+                      </p>
+                      <h3 className="mt-1 font-serif text-lg font-bold leading-snug text-ink group-hover:text-burgundy">
+                        {item.title}
+                      </h3>
+                    </div>
+                    <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-ink-faint group-hover:text-burgundy" />
+                  </a>
+                ))}
+              </div>
+
+              <div className="divide-y divide-ivory-line lg:col-span-5">
+                {intelCves.map((cve) => (
+                  <div key={cve._id} className="py-4 first:pt-0 last:pb-0">
+                    <div className="flex items-center justify-between gap-2">
+                      <Link
+                        to={`/intelligence/cve/${encodeURIComponent(cve.cveId)}`}
+                        className="font-mono text-sm font-semibold text-ink hover:text-burgundy"
+                      >
+                        {cve.cveId}
+                      </Link>
+                      <SeverityBadge severity={cve.severity} score={cve.cvssScore} />
+                    </div>
+                    <p className="mt-1.5 line-clamp-2 font-sans text-xs leading-relaxed text-ink-soft">
+                      {cve.description}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* Featured Research */}
       <section className="border-t border-ivory-line bg-ivory-deep/45 py-16">

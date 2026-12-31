@@ -10,7 +10,8 @@ const NAV_ITEMS = [
   { label: 'Notes', to: '/notes' },
   { label: 'Labs', to: '/labs' },
   { label: 'Research', to: '/research' },
-  { label: 'Learning', to: '/learning' }
+  { label: 'Learning', to: '/learning' },
+  { label: 'News', to: '/intelligence' }
 ];
 
 export function Navbar({ profile }) {
@@ -40,14 +41,14 @@ export function Navbar({ profile }) {
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
+          <nav className="hidden items-center gap-4 md:flex lg:gap-6" aria-label="Primary">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}
                 to={item.to}
                 end={item.to === '/'}
                 className={({ isActive }) =>
-                  `relative py-1 font-sans text-[13px] font-medium transition-colors ${
+                  `relative whitespace-nowrap py-1 font-sans text-[13px] font-medium transition-colors ${
                     isActive
                       ? 'text-burgundy after:absolute after:bottom-[-2px] after:left-0 after:h-[2px] after:w-full after:bg-burgundy'
                       : 'text-ink hover:text-burgundy'

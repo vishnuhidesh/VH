@@ -37,6 +37,7 @@ export function Footer({ profile }) {
               <li><Link to="/labs" className="hover:text-white">Hands-on Labs</Link></li>
               <li><Link to="/research" className="hover:text-white">Research</Link></li>
               <li><Link to="/learning" className="hover:text-white">Learning Paths</Link></li>
+              <li><Link to="/intelligence" className="hover:text-white">News</Link></li>
               <li><Link to="/articles" className="hover:text-white">Lab Journal</Link></li>
             </ul>
           </div>
