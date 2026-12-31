@@ -1,0 +1,195 @@
+name: Build & Deploy Production
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: production-deploy
+  cancel-in-progress: false
+
+env:
+  REGISTRY: ghcr.io
+
+jobs:
+  ci:
+    name: Pre-Deploy Checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: |
+            backend/package-lock.json
+            frontend/package-lock.json
+
+      - run: npm --prefix backend ci
+      - run: npm --prefix frontend ci
+      - run: npm --prefix backend run lint
+      - run: npm --prefix frontend run lint
+      - run: npm --prefix backend run test
+      - run: npm --prefix frontend run test
+      - run: npm --prefix frontend run build
+
+  publish-images:
+    name: Build & Push Images to GHCR
+    runs-on: ubuntu-latest
+    needs: ci
+    outputs:
+      image_tag: ${{ steps.meta.outputs.sha_tag }}
+      image_prefix: ${{ steps.meta.outputs.image_prefix }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute lowercase GHCR tags
+        id: meta
+        run: |
+          OWNER_LOWER=$(echo "${{ github.repository_owner }}" | tr '[:upper:]' '[:lower:]')
+          SHORT_SHA=$(git rev-parse --short=12 HEAD)
+          echo "sha_tag=sha-${SHORT_SHA}" >> "$GITHUB_OUTPUT"
+          echo "image_prefix=${{ env.REGISTRY }}/${OWNER_LOWER}/vh-platform" >> "$GITHUB_OUTPUT"
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: true
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}/backend:${{ steps.meta.outputs.sha_tag }}
+            ${{ steps.meta.outputs.image_prefix }}/backend:latest
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Build and push frontend image
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: true
+          build-args: VITE_API_BASE_URL=/api/v1
+          tags: |
+            ${{ steps.meta.outputs.image_prefix }}/frontend:${{ steps.meta.outputs.sha_tag }}
+            ${{ steps.meta.outputs.image_prefix }}/frontend:latest
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend
+
+  deploy:
+    name: Deploy to Ubuntu Server (peralta)
+    runs-on: ubuntu-latest
+    needs: publish-images
+    environment: production
+    steps:
+      - name: Install cloudflared CLI
+        run: |
+          curl -fsSL https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64 -o /usr/local/bin/cloudflared
+          chmod +x /usr/local/bin/cloudflared
+          cloudflared --version
+
+      - name: Configure SSH over Cloudflare Access Tunnel
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.DEPLOY_SSH_PRIVATE_KEY }}
+          SSH_HOST: ${{ secrets.CF_SSH_HOSTNAME }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
+        run: |
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          echo "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+          cat > ~/.ssh/config <<EOF
+          Host peralta-deploy
+            HostName ${SSH_HOST}
+            User ${{ secrets.DEPLOY_SSH_USER }}
+            IdentityFile ~/.ssh/deploy_key
+            StrictHostKeyChecking accept-new
+            ProxyCommand /usr/local/bin/cloudflared access ssh --hostname %h --id ${CF_ACCESS_CLIENT_ID} --secret ${CF_ACCESS_CLIENT_SECRET}
+          EOF
+          chmod 600 ~/.ssh/config
+
+      - name: Pull, Recreate App Containers, Verify Health & Auto-Rollback
+        env:
+          IMAGE_TAG: ${{ needs.publish-images.outputs.image_tag }}
+          IMAGE_PREFIX: ${{ needs.publish-images.outputs.image_prefix }}
+          GHCR_USER: ${{ secrets.GHCR_READ_USER }}
+          GHCR_PAT: ${{ secrets.GHCR_READ_TOKEN }}
+        run: |
+          ssh peralta-deploy bash -s -- "$IMAGE_TAG" "$IMAGE_PREFIX" "$GHCR_USER" "$GHCR_PAT" <<'REMOTE'
+          set -euo pipefail
+
+          NEW_TAG="$1"
+          IMAGE_PREFIX="$2"
+          GHCR_USER="$3"
+          GHCR_PAT="$4"
+          APP_DIR="/opt/vh-platform"
+
+          cd "$APP_DIR"
+
+          # Authenticate to GHCR if private packages are used
+          if [ -n "$GHCR_USER" ] && [ -n "$GHCR_PAT" ]; then
+            echo "$GHCR_PAT" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+          fi
+
+          # Preserve previous tag for automatic rollback
+          PREV_TAG="$(grep -E '^IMAGE_TAG=' .env | cut -d= -f2 || echo 'latest')"
+          echo "$PREV_TAG" > "$APP_DIR/.previous_tag"
+
+          update_env_var() {
+            local key="$1" val="$2"
+            if grep -qE "^${key}=" .env; then
+              sed -i "s|^${key}=.*|${key}=${val}|" .env
+            else
+              echo "${key}=${val}" >> .env
+            fi
+          }
+
+          update_env_var "GHCR_IMAGE_PREFIX" "$IMAGE_PREFIX"
+          update_env_var "IMAGE_TAG" "$NEW_TAG"
+
+          echo "Pulling backend and frontend images for tag: $NEW_TAG"
+          docker compose pull backend frontend
+
+          echo "Recreating only application containers (preserving mongodb volume)..."
+          docker compose up -d --no-deps backend frontend nginx
+
+          echo "Running post-deploy health checks..."
+          HEALTH_OK=0
+          for i in $(seq 1 18); do
+            if curl -fsS http://127.0.0.1:8080/healthz >/dev/null 2>&1 && \
+               curl -fsS http://127.0.0.1:8080/api/v1/health >/dev/null 2>&1; then
+              HEALTH_OK=1
+              break
+            fi
+            sleep 5
+          done
+
+          if [ "$HEALTH_OK" -ne 1 ]; then
+            echo "ERROR: Health checks failed for $NEW_TAG. Rolling back to $PREV_TAG..."
+            update_env_var "IMAGE_TAG" "$PREV_TAG"
+            docker compose up -d --no-deps backend frontend nginx
+            exit 1
+          fi
+
+          echo "Deployment succeeded cleanly on tag: $NEW_TAG"
+          docker image prune -f --filter "until=168h" >/dev/null 2>&1 || true
+          REMOTE
+
+      - name: Cleanup ephemeral SSH credentials
+        if: always()
+        run: rm -f ~/.ssh/deploy_key ~/.ssh/config

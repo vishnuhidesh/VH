@@ -1,0 +1,18 @@
+{
+  "name": "vh-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "VH. — Vishnu Hidesh Cybersecurity Publication, Knowledge Base & Lab Platform",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "lint": "npm --prefix backend run lint && npm --prefix frontend run lint",
+    "test": "npm --prefix backend run test && npm --prefix frontend run test",
+    "test:backend": "npm --prefix backend run test",
+    "test:frontend": "npm --prefix frontend run test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}
