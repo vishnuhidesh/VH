@@ -71,23 +71,27 @@ jobs:
         with:
           context: ./backend
           push: true
+          provenance: false
+          sbom: false
           tags: |
             ${{ steps.meta.outputs.image_prefix }}/backend:${{ steps.meta.outputs.sha_tag }}
             ${{ steps.meta.outputs.image_prefix }}/backend:latest
-          cache-from: type=gha,scope=backend
-          cache-to: type=gha,mode=max,scope=backend
+          cache-from: type=gha,scope=backend-v2
+          cache-to: type=gha,mode=max,scope=backend-v2
 
       - name: Build and push frontend image
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
           push: true
+          provenance: false
+          sbom: false
           build-args: VITE_API_BASE_URL=/api/v1
           tags: |
             ${{ steps.meta.outputs.image_prefix }}/frontend:${{ steps.meta.outputs.sha_tag }}
             ${{ steps.meta.outputs.image_prefix }}/frontend:latest
-          cache-from: type=gha,scope=frontend
-          cache-to: type=gha,mode=max,scope=frontend
+          cache-from: type=gha,scope=frontend-v2
+          cache-to: type=gha,mode=max,scope=frontend-v2
 
   deploy:
     name: Deploy to Ubuntu Server (peralta)
